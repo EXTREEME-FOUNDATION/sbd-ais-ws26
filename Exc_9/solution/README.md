@@ -31,20 +31,20 @@ Otherwise, creating a new Rollup table with no severity filter and populating it
 | Rollup query (UI) | 13,859 | 13,559 | 27,418 |
 
 (99% fewer records touched)
-![[ui-stats.png]]
+![.](ui-stats.png)
 
 -> The `Filter_FULL_SCAN` checks every rollup row for a nonempty crash user.
 This is relatively cheap, because the searches have already been done during ingestion (which has combined the records).
 `PROJECTS` then selects the three columns and `GROUP_BY` sums it up per interval and user.
 `COMBINE_GROUP_BY` then merges partial groups and `BROKER_REDUCE` applies the threshhold (e.g.: 2 crashes + Limit)
-![[ui-plan.png]]
+![.](ui-plan.png)
 
 
 ## Where does Pinot remember how far it has read the topic (which architecture of Exercise 7 is that)?
 The sealed segments metadata shows `segment.realtime.startOffset = 300000` and `segment.realtime.endOffset = 400000`. (aka it stores 300000 to 40000)
 
 -> Lake of truth, since Pinot can look up its progress from the stored segments+metadata.
-![[ui-segment.png]]
+![.](ui-segment.png)
 
 ## Why are late records counted without a watermark, and what does that cost compared with Exercise 8?
 Pinot uses the event timestamp to assign the records to intervals. If a crash is late, it can enter a newer segment with an older interval.
